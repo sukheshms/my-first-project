@@ -1,0 +1,113 @@
+CREATE TABLE Supplier ( 
+    supplier_id INT PRIMARY KEY, 
+    supplier_name VARCHAR(50) NOT NULL, 
+    contact VARCHAR(15) UNIQUE 
+);
+
+INSERT INTO Supplier VALUES 
+(1,'ABC Pharma','9876543210'), 
+(2,'MediCare Ltd','9123456780'), 
+(3,'HealthPlus','9988776655'), 
+(4,'LifeCare','9871234567'), 
+(5,'Wellness Pharma','9012345678'); 
+
+
+CREATE TABLE Medicine ( 
+    medicine_id INT PRIMARY KEY, 
+    medicine_name VARCHAR(50) NOT NULL, 
+    company VARCHAR(50) NOT NULL, 
+    price FLOAT NOT NULL, 
+    quantity INT NOT NULL, 
+    expiry_date DATE NOT NULL, 
+    supplier_id INT, 
+    FOREIGN KEY (supplier_id) 
+    REFERENCES Supplier(supplier_id) 
+);
+
+INSERT INTO Medicine VALUES 
+(101,'Paracetamol','Cipla',20,100,'2027-12-01',1,5), 
+(102,'Dolo 650','Micro Labs',30,150,'2026-10-15',2,5), 
+(103,'Azithromycin','Sun Pharma',120,80,'2027-05-20',3,12), 
+(104,'Vitamin C','Himalaya',60,200,'2028-01-10',4,5), 
+(105,'Insulin','Novo Nordisk',450,40,'2026-08-11',5,18);
+
+
+
+CREATE TABLE Customer ( 
+    customer_id INT PRIMARY KEY, 
+    customer_name VARCHAR(50) NOT NULL, 
+    phone VARCHAR(15) UNIQUE 
+); 
+
+INSERT INTO Customer 
+(customer_id, customer_name, phone) 
+VALUES 
+(1, 'Rahul', '9870001111'), 
+(2, 'Sneha', '9870002222'), 
+(3, 'Arjun', '9870003333'), 
+(4, 'Priya', '9870004444'), 
+(5, 'Kiran', '9870005555');
+
+
+CREATE TABLE Bill ( 
+    bill_id INT PRIMARY KEY, 
+    customer_id INT, 
+    bill_date DATE NOT NULL, 
+    total_amount FLOAT NOT NULL, 
+    FOREIGN KEY (customer_id) 
+    REFERENCES Customer(customer_id) 
+Page | 11  
+ 
+);
+
+INSERT INTO Bill 
+(bill_id, customer_id, bill_date, total_amount) 
+VALUES 
+(1001, 1, '2026-05-01', 250), 
+(1002, 2, '2026-05-02', 120), 
+(1003, 3, '2026-05-03', 560), 
+(1004, 4, '2026-05-04', 340), 
+(1005, 5, '2026-05-05', 900);
+
+
+
+SELECT * FROM Medicine 
+WHERE price > 50;
+
+
+SELECT * FROM Medicine 
+WHERE medicine_name LIKE 'P%';
+
+
+SELECT * FROM Medicine 
+WHERE price BETWEEN 20 AND 100;
+
+
+SELECT * FROM Customer 
+WHERE customer_name IN ('Rahul','Sneha');
+
+
+SELECT Medicine.medicine_name, 
+Supplier.supplier_name 
+FROM Medicine 
+JOIN Supplier 
+ON Medicine.supplier_id = Supplier.supplier_id;
+
+SELECT supplier_id, COUNT(*) AS total_medicines 
+FROM Medicine 
+GROUP BY supplier_id;
+
+
+SELECT supplier_id, COUNT(*) AS total_medicines 
+FROM Medicine 
+GROUP BY supplier_id 
+HAVING COUNT(*) > 1;
+
+
+SELECT medicine_name 
+FROM Medicine 
+WHERE supplier_id = ( 
+    SELECT supplier_id 
+    FROM Supplier 
+    WHERE supplier_name = 'ABC Pharma' 
+);
